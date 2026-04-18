@@ -13,4 +13,15 @@ typedef struct {
     double thd_percent;
 } WaveformSample;
 
+/* phase: 0=A, 1=B, 2=C */
+double compute_rms(WaveformSample *samples, int count, int phase);
+double compute_peak_to_peak(WaveformSample *samples, int count, int phase);
+double compute_dc_offset(WaveformSample *samples, int count, int phase);
+void   detect_clipping(WaveformSample *samples, int count, int phase,
+                       int *clip_indices, int *clip_count);
+int    check_tolerance(double rms_value, double nominal, double tol_pct);
+
+/* field: 0=line_current, 1=frequency, 2=power_factor, 3=thd_percent */
+double compute_average(WaveformSample *samples, int count, int field);
+
 #endif /* WAVEFORM_H */
