@@ -56,6 +56,22 @@ int check_tolerance(double rms_value, double nominal, double tol_pct) {
     return deviation <= tol_pct;
 }
 
+/* Two-pass algorithm: pass 1 computes mean, pass 2 computes sum of squared deviations */
+double compute_variance(WaveformSample *samples, int count, int phase) {
+    double mean = compute_dc_offset(samples, count, phase);
+    double sum = 0.0;
+    WaveformSample *p = samples;
+    for (int i = 0; i < count; i++, p++) {
+        double diff = get_voltage(p, phase) - mean;
+        sum += diff * diff;
+    }
+    return sum / count;
+}
+
+double compute_stddev(WaveformSample *samples, int count, int phase) {
+    return sqrt(compute_variance(samples, count, phase));
+}
+
 double compute_average(WaveformSample *samples, int count, int field) {
     double sum = 0.0;
     WaveformSample *p = samples;

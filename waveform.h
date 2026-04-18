@@ -21,6 +21,10 @@ void   detect_clipping(WaveformSample *samples, int count, int phase,
                        int *clip_indices, int *clip_count);
 int    check_tolerance(double rms_value, double nominal, double tol_pct);
 
+/* Merit: statistical analysis */
+double compute_variance(WaveformSample *samples, int count, int phase);
+double compute_stddev(WaveformSample *samples, int count, int phase);
+
 /* field: 0=line_current, 1=frequency, 2=power_factor, 3=thd_percent */
 double compute_average(WaveformSample *samples, int count, int field);
 

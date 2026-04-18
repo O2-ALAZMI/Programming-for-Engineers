@@ -82,10 +82,12 @@ void write_report(const char *filepath, WaveformSample *samples, int count) {
 
     const char *phase_names[] = {"Phase A", "Phase B", "Phase C"};
     for (int ph = 0; ph < 3; ph++) {
-        double rms  = compute_rms(samples, count, ph);
-        double pp   = compute_peak_to_peak(samples, count, ph);
-        double dc   = compute_dc_offset(samples, count, ph);
-        int    pass = check_tolerance(rms, 230.0, 10.0);
+        double rms    = compute_rms(samples, count, ph);
+        double pp     = compute_peak_to_peak(samples, count, ph);
+        double dc     = compute_dc_offset(samples, count, ph);
+        double var    = compute_variance(samples, count, ph);
+        double stddev = compute_stddev(samples, count, ph);
+        int    pass   = check_tolerance(rms, 230.0, 10.0);
         detect_clipping(samples, count, ph, clip_indices, &clip_count);
 
         fprintf(f, "%s:\n", phase_names[ph]);
@@ -93,6 +95,8 @@ void write_report(const char *filepath, WaveformSample *samples, int count) {
                 rms, pass ? "PASS - within +-10% of 230V" : "FAIL - outside +-10% of 230V");
         fprintf(f, "  Peak-to-Peak:    %.4f V\n", pp);
         fprintf(f, "  DC Offset:       %.6f V\n", dc);
+        fprintf(f, "  Std Deviation:   %.4f V\n", stddev);
+        fprintf(f, "  Variance:        %.4f V^2\n", var);
         fprintf(f, "  Clipping Events: %d", clip_count);
         if (clip_count > 0) {
             fprintf(f, " (sample indices:");

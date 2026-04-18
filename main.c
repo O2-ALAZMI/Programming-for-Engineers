@@ -21,6 +21,7 @@ int main(int argc, char *argv[]) {
         double rms  = compute_rms(samples, count, ph);
         double pp   = compute_peak_to_peak(samples, count, ph);
         double dc   = compute_dc_offset(samples, count, ph);
+        double std  = compute_stddev(samples, count, ph);
         int    pass = check_tolerance(rms, 230.0, 10.0);
         detect_clipping(samples, count, ph, clip_indices, &clip_count);
 
@@ -28,6 +29,7 @@ int main(int argc, char *argv[]) {
         printf("  RMS:          %.4f V  [%s]\n", rms, pass ? "PASS" : "FAIL");
         printf("  Peak-to-Peak: %.4f V\n", pp);
         printf("  DC Offset:    %.6f V\n", dc);
+        printf("  Std Dev:      %.4f V\n", std);
         printf("  Clipping:     %d event(s)\n\n", clip_count);
     }
 
