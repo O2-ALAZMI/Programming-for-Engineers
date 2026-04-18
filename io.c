@@ -68,9 +68,48 @@ WaveformSample *load_csv(const char *filepath, int *count) {
 }
 
 void write_report(const char *filepath, WaveformSample *samples, int count) {
-    (void)samples; (void)count;
     FILE *f = fopen(filepath, "w");
-    if (!f) { fprintf(stderr, "Error: cannot write to '%s'\n", filepath); return; }
-    fprintf(f, "Report placeholder\n");
+    if (!f) {
+        fprintf(stderr, "Error: cannot write report to '%s'\n", filepath);
+        return;
+    }
+
+    int *clip_indices = malloc(count * sizeof(int));
+    int clip_count = 0;
+
+    fprintf(f, "=== Power Quality Analysis Report ===\n");
+    fprintf(f, "Samples loaded: %d\n\n", count);
+
+    const char *phase_names[] = {"Phase A", "Phase B", "Phase C"};
+    for (int ph = 0; ph < 3; ph++) {
+        double rms  = compute_rms(samples, count, ph);
+        double pp   = compute_peak_to_peak(samples, count, ph);
+        double dc   = compute_dc_offset(samples, count, ph);
+        int    pass = check_tolerance(rms, 230.0, 10.0);
+        detect_clipping(samples, count, ph, clip_indices, &clip_count);
+
+        fprintf(f, "%s:\n", phase_names[ph]);
+        fprintf(f, "  RMS Voltage:     %.4f V  [%s]\n",
+                rms, pass ? "PASS - within +-10% of 230V" : "FAIL - outside +-10% of 230V");
+        fprintf(f, "  Peak-to-Peak:    %.4f V\n", pp);
+        fprintf(f, "  DC Offset:       %.6f V\n", dc);
+        fprintf(f, "  Clipping Events: %d", clip_count);
+        if (clip_count > 0) {
+            fprintf(f, " (sample indices:");
+            for (int j = 0; j < clip_count && j < 20; j++)
+                fprintf(f, " %d", clip_indices[j]);
+            if (clip_count > 20) fprintf(f, " ...");
+            fprintf(f, ")");
+        }
+        fprintf(f, "\n\n");
+    }
+
+    fprintf(f, "Averages:\n");
+    fprintf(f, "  Line Current:  %.4f A\n",  compute_average(samples, count, 0));
+    fprintf(f, "  Frequency:     %.4f Hz\n", compute_average(samples, count, 1));
+    fprintf(f, "  Power Factor:  %.4f\n",    compute_average(samples, count, 2));
+    fprintf(f, "  THD:           %.4f %%\n", compute_average(samples, count, 3));
+
+    free(clip_indices);
     fclose(f);
 }
